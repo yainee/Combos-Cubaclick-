@@ -1,0 +1,970 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>Cubaclick — Control de Pedidos y Comprobantes</title>
+  <style>
+    :root{
+      --bg:#0b1020;
+      --card:#111a33;
+      --card2:#0f1730;
+      --text:#e9eefc;
+      --muted:#aab7e6;
+      --accent:#48d597;
+      --warn:#ff5c7a;
+      --line:rgba(255,255,255,.08);
+      --shadow: 0 10px 30px rgba(0,0,0,.35);
+      --radius:16px;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0; font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      background: radial-gradient(1200px 600px at 20% 0%, #1a2a63 0%, rgba(26,42,99,0) 60%),
+                  radial-gradient(900px 500px at 100% 0%, #0a6b4b 0%, rgba(10,107,75,0) 55%),
+                  var(--bg);
+      color:var(--text);
+    }
+    header{
+      position:sticky; top:0; z-index:10;
+      backdrop-filter: blur(10px);
+      background: rgba(11,16,32,.7);
+      border-bottom:1px solid var(--line);
+    }
+    .wrap{max-width:1100px; margin:0 auto; padding:14px 16px;}
+    .brand{display:flex; gap:12px; align-items:center;}
+    .logo{
+      width:40px; height:40px; border-radius:12px;
+      background: linear-gradient(135deg, #35c9ff 0%, #48d597 55%, #f8d35a 110%);
+      box-shadow: var(--shadow);
+    }
+    h1{font-size:16px; margin:0;}
+    .sub{font-size:12px; color:var(--muted); margin-top:2px}
+    nav{display:flex; gap:10px; flex-wrap:wrap; margin-top:12px}
+    .tab{
+      border:1px solid var(--line);
+      background: rgba(255,255,255,.04);
+      color:var(--text);
+      padding:8px 10px;
+      border-radius:999px;
+      cursor:pointer;
+      font-size:13px;
+      user-select:none;
+    }
+    .tab.active{background: rgba(72,213,151,.14); border-color: rgba(72,213,151,.35)}
+    main .wrap{padding-top:18px; padding-bottom:30px}
+    .grid{display:grid; gap:14px}
+    .card{
+      background: linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,.03));
+      border:1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow:hidden;
+    }
+    .card h2{
+      font-size:14px; margin:0; padding:12px 14px;
+      border-bottom:1px solid var(--line);
+      background: rgba(255,255,255,.03);
+    }
+    .card .body{padding:14px}
+    .row{display:grid; grid-template-columns: repeat(12, 1fr); gap:10px; align-items:end}
+    label{display:block; font-size:12px; color:var(--muted); margin-bottom:6px}
+    input, select, textarea, button{
+      width:100%;
+      border-radius:12px;
+      border:1px solid var(--line);
+      background: rgba(255,255,255,.04);
+      color:var(--text);
+      padding:10px 10px;
+      font-size:14px;
+      outline:none;
+    }
+    textarea{min-height:90px; resize:vertical}
+    input::placeholder, textarea::placeholder{color: rgba(233,238,252,.45)}
+    button{
+      cursor:pointer;
+      background: rgba(72,213,151,.16);
+      border-color: rgba(72,213,151,.35);
+      font-weight:600;
+    }
+    button.secondary{background: rgba(255,255,255,.06); border-color: var(--line); font-weight:500}
+    button.danger{background: rgba(255,92,122,.16); border-color: rgba(255,92,122,.35)}
+    .hint{font-size:12px; color:var(--muted); margin-top:10px; line-height:1.35}
+    table{width:100%; border-collapse:separate; border-spacing:0; font-size:13px}
+    th, td{padding:10px 10px; border-bottom:1px solid var(--line); vertical-align:top}
+    th{color:var(--muted); font-weight:600; text-align:left; background: rgba(255,255,255,.02)}
+    tr:hover td{background: rgba(255,255,255,.02)}
+    .pill{
+      display:inline-flex; align-items:center; gap:6px;
+      font-size:12px; padding:4px 8px; border-radius:999px;
+      border:1px solid var(--line);
+      background: rgba(255,255,255,.04);
+      color:var(--text);
+    }
+    .pill.ok{border-color: rgba(72,213,151,.35); background: rgba(72,213,151,.12)}
+    .pill.no{border-color: rgba(255,92,122,.35); background: rgba(255,92,122,.12)}
+    .redRow{background: rgba(255,92,122,.10)}
+    .actions{display:flex; gap:8px; flex-wrap:wrap}
+    .two{display:grid; grid-template-columns: 1fr 1fr; gap:14px}
+    .mono{font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace}
+    .small{font-size:12px; color:var(--muted)}
+    .totals{
+      display:grid; gap:8px; margin-top:10px;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .kpi{
+      border:1px solid var(--line);
+      border-radius:14px;
+      padding:10px 12px;
+      background: rgba(255,255,255,.03);
+    }
+    .kpi .t{font-size:12px; color:var(--muted)}
+    .kpi .v{font-size:18px; font-weight:700; margin-top:4px}
+    .footer{margin-top:12px; font-size:12px; color:var(--muted)}
+    @media (max-width: 900px){
+      .two{grid-template-columns: 1fr}
+      .row{grid-template-columns: 1fr}
+      .totals{grid-template-columns: 1fr}
+    }
+  </style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="brand">
+      <div class="logo" aria-hidden="true"></div>
+      <div>
+        <h1>Cubaclick — Control de Pedidos y Comprobantes</h1>
+        <div class="sub">App local (sin internet). Guarda tus datos en este dispositivo.</div>
+      </div>
+    </div>
+    <nav id="tabs"></nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <div id="view"></div>
+    <div class="footer">Tip: usa <span class="mono">Exportar</span> para respaldar y <span class="mono">Importar</span> para mover tus datos a otro teléfono/PC.</div>
+  </div>
+</main>
+
+<script>
+/** ========= Datos (LocalStorage) ========= */
+const STORAGE_KEY = "cubaclick_control_v1";
+const DEFAULT_STATE = {
+  products: [
+    { id: crypto.randomUUID(), name: "Caja de cerveza", price: 0, unit: "caja" },
+    { id: crypto.randomUUID(), name: "Caja de refresco de limón", price: 0, unit: "caja" }
+  ],
+  orders: [],
+  settings: { locale: "es-ES", currency: "USD" }
+};
+
+function loadState(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(!raw) return structuredClone(DEFAULT_STATE);
+    const s = JSON.parse(raw);
+    // migraciones simples
+    s.products ??= [];
+    s.orders ??= [];
+    s.settings ??= DEFAULT_STATE.settings;
+    return s;
+  }catch(e){
+    console.warn("No se pudo cargar, usando default", e);
+    return structuredClone(DEFAULT_STATE);
+  }
+}
+
+function saveState(){
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+}
+
+let state = loadState();
+
+/** ========= Utilidades ========= */
+function todayISO(){
+  const d = new Date();
+  const tz = d.getTimezoneOffset()*60000;
+  return new Date(d - tz).toISOString().slice(0,10);
+}
+function money(n){
+  const fmt = new Intl.NumberFormat(state.settings.locale, {style:"currency", currency: state.settings.currency, minimumFractionDigits: 2});
+  return fmt.format(Number(n||0));
+}
+function parseQty(v){
+  // permite "1,5" o "1.5"
+  if(typeof v !== "string") return Number(v||0);
+  v = v.trim().replace(",", ".");
+  const n = Number(v);
+  return isFinite(n) ? n : 0;
+}
+function escapeHTML(s){ return (s??"").toString().replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+function byDateThenNumber(a,b){
+  if(a.date !== b.date) return (a.date < b.date) ? 1 : -1; // desc
+  return (a.number||0) - (b.number||0);
+}
+function getProduct(id){ return state.products.find(p=>p.id===id); }
+function calcOrderTotal(order){
+  return (order.items||[]).reduce((sum,it)=>{
+    const p = getProduct(it.productId);
+    const price = Number(it.price ?? (p?.price ?? 0));
+    const qty = Number(it.qty||0);
+    return sum + (price*qty);
+  },0);
+}
+function orderTitle(o){
+  const who = o.deliverTo ? ` → ${o.deliverTo}` : "";
+  return `Pedido #${o.number} (${o.client||"Sin cliente"}${who})`;
+}
+
+/** ========= Tabs ========= */
+const TABS = [
+  {id:"products", label:"📦 Productos"},
+  {id:"new", label:"🧾 Nuevo pedido"},
+  {id:"orders", label:"📒 Pedidos"},
+  {id:"missing", label:"🚫 Comprobante ausente"},
+  {id:"summary", label:"📊 Resumen"},
+  {id:"backup", label:"⬇️ Respaldo"}
+];
+
+let activeTab = "new";
+let activeDate = todayISO();
+
+function renderTabs(){
+  const nav = document.getElementById("tabs");
+  nav.innerHTML = "";
+  for(const t of TABS){
+    const b = document.createElement("div");
+    b.className = "tab" + (t.id===activeTab ? " active":"");
+    b.textContent = t.label;
+    b.onclick = () => { activeTab = t.id; render(); };
+    nav.appendChild(b);
+  }
+}
+
+/** ========= Vistas ========= */
+function render(){
+  renderTabs();
+  const view = document.getElementById("view");
+  view.innerHTML = "";
+
+  if(activeTab === "products") view.appendChild(viewProducts());
+  if(activeTab === "new") view.appendChild(viewNewOrder());
+  if(activeTab === "orders") view.appendChild(viewOrders(false));
+  if(activeTab === "missing") view.appendChild(viewOrders(true));
+  if(activeTab === "summary") view.appendChild(viewSummary());
+  if(activeTab === "backup") view.appendChild(viewBackup());
+}
+
+function card(title, contentEl){
+  const c = document.createElement("div");
+  c.className = "card";
+  const h = document.createElement("h2");
+  h.textContent = title;
+  const b = document.createElement("div");
+  b.className = "body";
+  b.appendChild(contentEl);
+  c.appendChild(h); c.appendChild(b);
+  return c;
+}
+
+function viewProducts(){
+  const root = document.createElement("div");
+  root.className = "grid";
+
+  const form = document.createElement("div");
+  form.className = "grid";
+
+  const fields = document.createElement("div");
+  fields.className = "row";
+
+  fields.appendChild(col(5, inputField("Nombre del producto", "text", "Ej: Caja de cerveza", "p_name")));
+  fields.appendChild(col(3, inputField("Unidad (opcional)", "text", "Ej: caja / lb / ud", "p_unit")));
+  fields.appendChild(col(2, inputField("Precio USD", "number", "0", "p_price", {step:"0.01"})));
+  const addWrap = document.createElement("div");
+  addWrap.style.gridColumn = "span 2";
+  const addBtn = document.createElement("button");
+  addBtn.textContent = "Agregar";
+  addBtn.onclick = () => {
+    const name = document.getElementById("p_name").value.trim();
+    const unit = document.getElementById("p_unit").value.trim();
+    const price = Number(document.getElementById("p_price").value||0);
+    if(!name){ alert("Pon el nombre del producto."); return; }
+    state.products.push({id: crypto.randomUUID(), name, unit, price});
+    saveState(); render();
+  };
+  addWrap.appendChild(addBtn);
+  fields.appendChild(addWrap);
+
+  form.appendChild(fields);
+
+  const list = document.createElement("div");
+  list.innerHTML = renderProductsTable();
+
+  const actions = document.createElement("div");
+  actions.className = "actions";
+  const resetBtn = document.createElement("button");
+  resetBtn.className = "danger";
+  resetBtn.textContent = "Borrar todos los productos";
+  resetBtn.onclick = () => {
+    if(confirm("¿Seguro? Esto borra tu lista de productos.")){
+      state.products = [];
+      saveState(); render();
+    }
+  };
+  actions.appendChild(resetBtn);
+
+  root.appendChild(card("Registrar productos y precios", form));
+  root.appendChild(card("Listado de productos", list));
+  root.appendChild(card("Acciones", actions));
+
+  return root;
+}
+
+function renderProductsTable(){
+  const rows = state.products.map((p,i)=>`
+    <tr>
+      <td class="mono">${i+1}</td>
+      <td>${escapeHTML(p.name)}</td>
+      <td>${escapeHTML(p.unit||"")}</td>
+      <td>${money(p.price)}</td>
+      <td>
+        <div class="actions">
+          <button class="secondary" onclick="editProduct('${p.id}')">Editar</button>
+          <button class="danger" onclick="deleteProduct('${p.id}')">Eliminar</button>
+        </div>
+      </td>
+    </tr>
+  `).join("");
+  return `
+  <table>
+    <thead><tr>
+      <th>#</th><th>Producto</th><th>Unidad</th><th>Precio</th><th></th>
+    </tr></thead>
+    <tbody>${rows || `<tr><td colspan="5" class="small">Aún no has agregado productos.</td></tr>`}</tbody>
+  </table>`;
+}
+
+window.deleteProduct = (id) => {
+  if(!confirm("¿Eliminar producto?")) return;
+  state.products = state.products.filter(p=>p.id!==id);
+  saveState(); render();
+};
+
+window.editProduct = (id) => {
+  const p = getProduct(id);
+  if(!p) return;
+  const name = prompt("Nombre del producto:", p.name);
+  if(name===null) return;
+  const unit = prompt("Unidad (opcional):", p.unit||"");
+  if(unit===null) return;
+  const priceRaw = prompt("Precio (USD):", String(p.price ?? 0));
+  if(priceRaw===null) return;
+  const price = Number(String(priceRaw).replace(",", "."));
+  p.name = name.trim();
+  p.unit = unit.trim();
+  p.price = isFinite(price) ? price : (p.price ?? 0);
+  saveState(); render();
+};
+
+function viewNewOrder(){
+  const root = document.createElement("div");
+  root.className = "grid";
+
+  const form = document.createElement("div");
+  form.className = "grid";
+
+  const top = document.createElement("div");
+  top.className = "row";
+
+  top.appendChild(col(2, inputField("Fecha", "date", "", "o_date", {value: activeDate})));
+  top.appendChild(col(2, inputField("Pedido #", "number", "Ej: 4", "o_number")));
+  top.appendChild(col(4, inputField("Cliente", "text", "Ej: Lesman", "o_client")));
+  top.appendChild(col(4, inputField("Entregar a", "text", "Ej: Brayan o Ali", "o_deliver")));
+
+  form.appendChild(top);
+
+  const itemsCard = document.createElement("div");
+  itemsCard.className = "card";
+  const h = document.createElement("h2");
+  h.textContent = "Productos del pedido";
+  const body = document.createElement("div");
+  body.className = "body";
+
+  const itemsWrap = document.createElement("div");
+  itemsWrap.id = "itemsWrap";
+  body.appendChild(itemsWrap);
+
+  const addItemBtn = document.createElement("button");
+  addItemBtn.className = "secondary";
+  addItemBtn.textContent = "+ Agregar producto";
+  addItemBtn.onclick = () => addItemRow();
+
+  body.appendChild(addItemBtn);
+
+  const note = document.createElement("div");
+  note.className = "hint";
+  note.innerHTML = "Puedes escribir cantidades con coma: <span class='mono'>1,5</span>.<br/>Si cambias el precio en el pedido, NO altera el precio del catálogo.";
+  body.appendChild(note);
+
+  itemsCard.appendChild(h);
+  itemsCard.appendChild(body);
+
+  form.appendChild(itemsCard);
+
+  const bottom = document.createElement("div");
+  bottom.className = "two";
+
+  const receipt = document.createElement("div");
+  receipt.className = "card";
+  receipt.innerHTML = `
+    <h2>Comprobante</h2>
+    <div class="body">
+      <div class="row">
+        <div style="grid-column: span 4">
+          <label>¿Tiene comprobante?</label>
+          <select id="o_hasReceipt">
+            <option value="yes">Sí</option>
+            <option value="no">No</option>
+          </select>
+        </div>
+        <div style="grid-column: span 8">
+          <label>Número / Nota de comprobante (opcional)</label>
+          <input id="o_receiptNote" placeholder="Ej: Transferencia 12345 / Foto en WhatsApp"/>
+        </div>
+      </div>
+      <div class="hint">Si eliges <b>No</b>, el pedido irá directo a <b>Comprobante ausente</b> en rojo.</div>
+    </div>
+  `;
+  bottom.appendChild(receipt);
+
+  const totals = document.createElement("div");
+  totals.className = "card";
+  totals.innerHTML = `
+    <h2>Total</h2>
+    <div class="body">
+      <div class="kpi">
+        <div class="t">Total del pedido</div>
+        <div class="v" id="o_total">${money(0)}</div>
+      </div>
+      <div class="actions" style="margin-top:10px">
+        <button id="saveOrderBtn">Guardar pedido</button>
+        <button class="secondary" id="clearBtn">Limpiar</button>
+      </div>
+      <div class="hint">Al guardar, el pedido se almacena y lo verás en <b>Pedidos</b> o <b>Comprobante ausente</b>.</div>
+    </div>
+  `;
+  bottom.appendChild(totals);
+
+  form.appendChild(bottom);
+
+  root.appendChild(form);
+
+  // init
+  const dateEl = () => document.getElementById("o_date");
+  dateEl().value = activeDate;
+  dateEl().onchange = (e)=> { activeDate = e.target.value; };
+
+  // items
+  addItemRow();
+  addItemRow();
+
+  // calc total
+  const recalc = ()=> {
+    const order = readDraftOrder();
+    document.getElementById("o_total").textContent = money(calcOrderTotal(order));
+  };
+  window._recalc = recalc;
+
+  // save
+  document.getElementById("saveOrderBtn").onclick = () => {
+    const order = readDraftOrder();
+    if(!order.number){ alert("Pon el número de pedido."); return; }
+    if(!order.client){ alert("Pon el nombre del cliente."); return; }
+    if(order.items.length===0){ alert("Agrega al menos un producto."); return; }
+
+    order.total = calcOrderTotal(order);
+    state.orders.push(order);
+    state.orders.sort(byDateThenNumber);
+    saveState();
+
+    // limpiar
+    document.getElementById("o_number").value = "";
+    document.getElementById("o_client").value = "";
+    document.getElementById("o_deliver").value = "";
+    document.getElementById("o_receiptNote").value = "";
+    document.getElementById("o_hasReceipt").value = "yes";
+    document.getElementById("itemsWrap").innerHTML = "";
+    addItemRow(); addItemRow();
+    recalc();
+
+    // ir a la pestaña correcta
+    activeTab = order.hasReceipt ? "orders" : "missing";
+    render();
+  };
+
+  document.getElementById("clearBtn").onclick = () => {
+    if(!confirm("¿Limpiar el formulario?")) return;
+    document.getElementById("o_number").value = "";
+    document.getElementById("o_client").value = "";
+    document.getElementById("o_deliver").value = "";
+    document.getElementById("o_receiptNote").value = "";
+    document.getElementById("o_hasReceipt").value = "yes";
+    document.getElementById("itemsWrap").innerHTML = "";
+    addItemRow(); addItemRow();
+    recalc();
+  };
+
+  // initial calc
+  setTimeout(recalc, 0);
+
+  return root;
+}
+
+function col(span, el){
+  const d = document.createElement("div");
+  d.style.gridColumn = `span ${span}`;
+  d.appendChild(el);
+  return d;
+}
+
+function inputField(labelText, type, placeholder, id, attrs={}){
+  const d = document.createElement("div");
+  const l = document.createElement("label");
+  l.textContent = labelText;
+  const i = document.createElement("input");
+  i.type = type;
+  i.id = id;
+  if(placeholder) i.placeholder = placeholder;
+  for(const [k,v] of Object.entries(attrs)) i.setAttribute(k, v);
+  d.appendChild(l); d.appendChild(i);
+  return d;
+}
+
+function addItemRow(pref={}){
+  const wrap = document.getElementById("itemsWrap");
+  const row = document.createElement("div");
+  row.className = "row";
+  row.style.marginBottom = "8px";
+
+  const sel = document.createElement("select");
+  sel.innerHTML = `<option value="">— Selecciona producto —</option>` + state.products.map(p=>`<option value="${p.id}">${escapeHTML(p.name)} (${money(p.price)})</option>`).join("");
+  sel.value = pref.productId || "";
+  sel.onchange = () => {
+    const p = getProduct(sel.value);
+    if(p){
+      price.value = String(p.price ?? 0);
+      _recalc();
+    }
+  };
+
+  const qty = document.createElement("input");
+  qty.type = "text";
+  qty.placeholder = "Cantidad";
+  qty.value = pref.qty ?? "";
+  qty.oninput = ()=> _recalc();
+
+  const price = document.createElement("input");
+  price.type = "text";
+  price.placeholder = "Precio (USD)";
+  price.value = pref.price ?? "";
+  price.oninput = ()=> _recalc();
+
+  const del = document.createElement("button");
+  del.className = "danger";
+  del.textContent = "Quitar";
+  del.onclick = ()=> { row.remove(); _recalc(); };
+
+  const c1 = document.createElement("div"); c1.style.gridColumn="span 6";
+  const l1 = document.createElement("label"); l1.textContent="Producto";
+  c1.appendChild(l1); c1.appendChild(sel);
+
+  const c2 = document.createElement("div"); c2.style.gridColumn="span 2";
+  const l2 = document.createElement("label"); l2.textContent="Cantidad";
+  c2.appendChild(l2); c2.appendChild(qty);
+
+  const c3 = document.createElement("div"); c3.style.gridColumn="span 2";
+  const l3 = document.createElement("label"); l3.textContent="Precio";
+  c3.appendChild(l3); c3.appendChild(price);
+
+  const c4 = document.createElement("div"); c4.style.gridColumn="span 2";
+  const l4 = document.createElement("label"); l4.textContent=" ";
+  c4.appendChild(l4); c4.appendChild(del);
+
+  row.appendChild(c1); row.appendChild(c2); row.appendChild(c3); row.appendChild(c4);
+  wrap.appendChild(row);
+}
+
+function readDraftOrder(){
+  const date = document.getElementById("o_date").value || todayISO();
+  const number = Number(document.getElementById("o_number").value||0);
+  const client = document.getElementById("o_client").value.trim();
+  const deliverTo = document.getElementById("o_deliver").value.trim();
+  const hasReceipt = document.getElementById("o_hasReceipt").value === "yes";
+  const receiptNote = document.getElementById("o_receiptNote").value.trim();
+
+  const items = [];
+  const wrap = document.getElementById("itemsWrap");
+  for(const row of wrap.querySelectorAll(".row")){
+    const selects = row.querySelectorAll("select");
+    const inputs = row.querySelectorAll("input");
+    const productId = selects[0]?.value || "";
+    const qty = parseQty(inputs[0]?.value || "");
+    const price = parseQty(inputs[1]?.value || "");
+    if(productId && qty>0){
+      items.push({productId, qty, price});
+    }
+  }
+
+  return {
+    id: crypto.randomUUID(),
+    date,
+    number,
+    client,
+    deliverTo,
+    items,
+    hasReceipt,
+    receiptNote,
+    createdAt: new Date().toISOString()
+  };
+}
+
+function viewOrders(onlyMissing){
+  const root = document.createElement("div");
+  root.className = "grid";
+
+  const top = document.createElement("div");
+  top.className = "card";
+  top.innerHTML = `
+    <h2>${onlyMissing ? "Comprobantes ausentes" : "Pedidos"}</h2>
+    <div class="body">
+      <div class="row">
+        <div style="grid-column: span 3">
+          <label>Fecha</label>
+          <input type="date" id="filterDate" value="${escapeHTML(activeDate)}"/>
+        </div>
+        <div style="grid-column: span 6">
+          <label>Buscar</label>
+          <input id="filterText" placeholder="Cliente, entregar a, # pedido..."/>
+        </div>
+        <div style="grid-column: span 3">
+          <label>Acción</label>
+          <button class="secondary" id="goNew">+ Nuevo pedido</button>
+        </div>
+      </div>
+      <div class="hint">${onlyMissing ? "Aquí verás en rojo los pedidos sin comprobante." : "Aquí verás los pedidos con comprobante (o puedes marcarlos)."}
+      </div>
+    </div>
+  `;
+  root.appendChild(top);
+
+  const tableWrap = document.createElement("div");
+  tableWrap.className = "card";
+  tableWrap.innerHTML = `<h2>Listado</h2><div class="body"><div id="ordersTable"></div></div>`;
+  root.appendChild(tableWrap);
+
+  const dateEl = top.querySelector("#filterDate");
+  const textEl = top.querySelector("#filterText");
+  top.querySelector("#goNew").onclick = ()=> { activeTab="new"; render(); };
+
+  const renderTable = ()=>{
+    activeDate = dateEl.value || todayISO();
+    const q = (textEl.value||"").trim().toLowerCase();
+    const data = state.orders
+      .filter(o => (o.date===activeDate))
+      .filter(o => onlyMissing ? !o.hasReceipt : true)
+      .filter(o => {
+        if(!q) return true;
+        const blob = `${o.number} ${o.client} ${o.deliverTo} ${o.receiptNote}`.toLowerCase();
+        return blob.includes(q);
+      })
+      .sort((a,b)=> (a.number||0) - (b.number||0));
+
+    const rows = data.map(o=>{
+      const total = calcOrderTotal(o);
+      const status = o.hasReceipt ? `<span class="pill ok">Sí</span>` : `<span class="pill no">No</span>`;
+      const items = (o.items||[]).map(it=>{
+        const p = getProduct(it.productId);
+        const name = p?.name || "Producto";
+        return `${it.qty} × ${name}`;
+      }).join("<br/>");
+      const cls = (!o.hasReceipt) ? "redRow" : "";
+      return `
+        <tr class="${cls}">
+          <td class="mono">#${o.number}</td>
+          <td>${escapeHTML(o.client||"")}</td>
+          <td>${escapeHTML(o.deliverTo||"")}</td>
+          <td>${items}</td>
+          <td class="mono">${money(total)}</td>
+          <td>${status}</td>
+          <td>
+            <div class="actions">
+              ${o.hasReceipt
+                ? `<button class="secondary" onclick="toggleReceipt('${o.id}', false)">Poner NO</button>`
+                : `<button onclick="toggleReceipt('${o.id}', true)">Poner SÍ</button>`
+              }
+              <button class="secondary" onclick="viewOrder('${o.id}')">Ver</button>
+              <button class="danger" onclick="deleteOrder('${o.id}')">Eliminar</button>
+            </div>
+          </td>
+        </tr>
+      `;
+    }).join("");
+
+    document.getElementById("ordersTable").innerHTML = `
+      <table>
+        <thead><tr>
+          <th>Pedido</th><th>Cliente</th><th>Entregar a</th><th>Productos</th><th>Total</th><th>Comprobante</th><th></th>
+        </tr></thead>
+        <tbody>
+          ${rows || `<tr><td colspan="7" class="small">No hay pedidos para esta fecha.</td></tr>`}
+        </tbody>
+      </table>
+    `;
+  };
+
+  dateEl.onchange = renderTable;
+  textEl.oninput = renderTable;
+
+  setTimeout(renderTable, 0);
+  return root;
+}
+
+window.toggleReceipt = (id, yes) => {
+  const o = state.orders.find(x=>x.id===id);
+  if(!o) return;
+  o.hasReceipt = !!yes;
+  saveState();
+  // si se puso "sí", puede ir a pedidos; si se puso "no", a ausentes
+  render();
+};
+
+window.deleteOrder = (id) => {
+  if(!confirm("¿Eliminar este pedido?")) return;
+  state.orders = state.orders.filter(o=>o.id!==id);
+  saveState(); render();
+};
+
+window.viewOrder = (id) => {
+  const o = state.orders.find(x=>x.id===id);
+  if(!o) return;
+  const total = money(calcOrderTotal(o));
+  const items = (o.items||[]).map(it=>{
+    const p = getProduct(it.productId);
+    const name = p?.name || "Producto";
+    return `- ${it.qty} × ${name} @ ${money(it.price)} = ${money(it.qty*it.price)}`;
+  }).join("\n");
+  alert(
+`Pedido #${o.number}
+Fecha: ${o.date}
+Cliente: ${o.client}
+Entregar a: ${o.deliverTo||""}
+Comprobante: ${o.hasReceipt ? "SÍ" : "NO"}
+Nota: ${o.receiptNote||""}
+
+Productos:
+${items}
+
+TOTAL: ${total}`
+  );
+};
+
+function viewSummary(){
+  const root = document.createElement("div");
+  root.className = "grid";
+
+  const top = document.createElement("div");
+  top.className = "card";
+  top.innerHTML = `
+    <h2>Resumen por día</h2>
+    <div class="body">
+      <div class="row">
+        <div style="grid-column: span 3">
+          <label>Fecha</label>
+          <input type="date" id="sumDate" value="${escapeHTML(activeDate)}"/>
+        </div>
+        <div style="grid-column: span 3">
+          <label> </label>
+          <button class="secondary" id="copyBtn">Copiar resumen</button>
+        </div>
+        <div style="grid-column: span 6">
+          <label>Nota</label>
+          <div class="small">Copia el texto y pégalo en WhatsApp o en tu libreta.</div>
+        </div>
+      </div>
+      <div class="totals">
+        <div class="kpi"><div class="t">Total del día</div><div class="v" id="k_total">${money(0)}</div></div>
+        <div class="kpi"><div class="t">Comprobante ausente</div><div class="v" id="k_missing">${money(0)}</div></div>
+        <div class="kpi"><div class="t">Cantidad de pedidos</div><div class="v" id="k_count">0</div></div>
+      </div>
+    </div>
+  `;
+  root.appendChild(top);
+
+  const content = document.createElement("div");
+  content.className = "card";
+  content.innerHTML = `<h2>Detalle</h2><div class="body"><pre id="sumText" style="white-space:pre-wrap;margin:0"></pre></div>`;
+  root.appendChild(content);
+
+  const dateEl = top.querySelector("#sumDate");
+  const renderSum = ()=>{
+    activeDate = dateEl.value || todayISO();
+    const orders = state.orders
+      .filter(o=>o.date===activeDate)
+      .sort((a,b)=> (a.number||0)-(b.number||0));
+
+    let total = 0, missing = 0;
+    const lines = [];
+    lines.push(`Pedidos ${formatDate(activeDate)}`);
+    for(const o of orders){
+      const t = calcOrderTotal(o);
+      total += t;
+      if(!o.hasReceipt) missing += t;
+      const st = o.hasReceipt ? "sí está" : "no está";
+      lines.push(`#${o.number} = ${money(t)} (${st})`);
+    }
+    lines.push(``);
+    lines.push(`Total = ${money(total)}`);
+    lines.push(`Total comprobante ausente = ${money(missing)}`);
+
+    document.getElementById("sumText").textContent = lines.join("\n");
+    document.getElementById("k_total").textContent = money(total);
+    document.getElementById("k_missing").textContent = money(missing);
+    document.getElementById("k_count").textContent = String(orders.length);
+  };
+
+  top.querySelector("#copyBtn").onclick = async ()=>{
+    const text = document.getElementById("sumText").textContent || "";
+    try{
+      await navigator.clipboard.writeText(text);
+      alert("Resumen copiado ✅");
+    }catch(e){
+      // fallback
+      prompt("Copia el resumen:", text);
+    }
+  };
+
+  dateEl.onchange = renderSum;
+  setTimeout(renderSum, 0);
+
+  return root;
+}
+
+function formatDate(iso){
+  // iso yyyy-mm-dd -> dd/mm/yy
+  const [y,m,d] = iso.split("-");
+  return `${d}/${m}/${y.slice(2)}`;
+}
+
+function viewBackup(){
+  const root = document.createElement("div");
+  root.className = "grid";
+
+  const box = document.createElement("div");
+  box.className = "grid";
+
+  const exp = document.createElement("div");
+  exp.innerHTML = `
+    <div class="row">
+      <div style="grid-column: span 6">
+        <label>Exportar datos</label>
+        <button id="exportBtn">Exportar (descargar JSON)</button>
+        <div class="hint">Guarda el archivo para respaldo o para moverlo a otro dispositivo.</div>
+      </div>
+      <div style="grid-column: span 6">
+        <label>Importar datos</label>
+        <input id="importFile" type="file" accept="application/json"/>
+        <button class="danger" id="importBtn">Importar (reemplaza todo)</button>
+        <div class="hint">⚠️ Esto reemplaza productos y pedidos actuales por los del archivo.</div>
+      </div>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <div style="grid-column: span 6">
+        <label>Restablecer (borrar todo)</label>
+        <button class="danger" id="wipeBtn">Borrar productos y pedidos</button>
+        <div class="hint">Úsalo solo si quieres empezar de cero.</div>
+      </div>
+      <div style="grid-column: span 6">
+        <label>Preferencias</label>
+        <div class="row">
+          <div style="grid-column: span 6">
+            <label>Formato</label>
+            <select id="localeSel">
+              <option value="es-ES">es-ES (coma decimal)</option>
+              <option value="en-US">en-US (punto decimal)</option>
+            </select>
+          </div>
+          <div style="grid-column: span 6">
+            <label>Moneda</label>
+            <select id="curSel">
+              <option value="USD">USD</option>
+              <option value="EUR">EUR</option>
+              <option value="MXN">MXN</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+  root.appendChild(card("Respaldo y ajustes", exp));
+
+  setTimeout(()=>{
+    document.getElementById("localeSel").value = state.settings.locale || "es-ES";
+    document.getElementById("curSel").value = state.settings.currency || "USD";
+
+    document.getElementById("exportBtn").onclick = ()=>{
+      const blob = new Blob([JSON.stringify(state, null, 2)], {type:"application/json"});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `cubaclick_backup_${todayISO()}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    };
+
+    document.getElementById("importBtn").onclick = ()=>{
+      const f = document.getElementById("importFile").files[0];
+      if(!f){ alert("Selecciona un archivo JSON."); return; }
+      const reader = new FileReader();
+      reader.onload = ()=>{
+        try{
+          const data = JSON.parse(reader.result);
+          if(!data || typeof data !== "object") throw new Error("Formato inválido");
+          if(!confirm("Esto reemplazará todos tus datos actuales. ¿Continuar?")) return;
+          state = data;
+          saveState();
+          render();
+          alert("Importado ✅");
+        }catch(e){
+          alert("No se pudo importar. Archivo inválido.");
+        }
+      };
+      reader.readAsText(f);
+    };
+
+    document.getElementById("wipeBtn").onclick = ()=>{
+      if(!confirm("¿Seguro que quieres borrar todo?")) return;
+      state = structuredClone(DEFAULT_STATE);
+      saveState(); render();
+    };
+
+    document.getElementById("localeSel").onchange = (e)=>{
+      state.settings.locale = e.target.value;
+      saveState(); render();
+    };
+    document.getElementById("curSel").onchange = (e)=>{
+      state.settings.currency = e.target.value;
+      saveState(); render();
+    };
+  },0);
+
+  return root;
+}
+
+/** ========= Init ========= */
+render();
+</script>
+</body>
+</html>
